@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="PR Office AI Project workspace">
   <title>PR Office AI Project</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="tracker.css">
+  <link rel="stylesheet" href="styles.css?v=20261201-1">
+  <link rel="stylesheet" href="tracker.css?v=20261203-52">
 </head>
 <body>
   <a class="skip-link" href="#workspace">Skip to content</a>
@@ -17,8 +17,13 @@
     </a>
     <nav aria-label="Main navigation">
       <button class="nav-item active" data-view="dashboard"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Dashboard</button>
+      <button class="nav-item" data-view="application"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M14 3v5h5M13 16l6.5-6.5a1.4 1.4 0 0 1 2 2L15 18l-3 1 1-3Z"/></svg></span>PR Application</button>
       <button class="nav-item" data-view="requests"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>PR / PO Tracker</button>
     </nav>
+    <button class="language-toggle" id="languageToggle" type="button" aria-label="Switch to Chinese" title="Switch to Chinese">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9S14.4 18.5 12 21M12 3C9.6 5.5 8.4 8.5 8.4 12S9.6 18.5 12 21"/></svg>
+      <span id="languageToggleLabel">中文</span>
+    </button>
     <div class="account-menu-wrap">
       <button class="account-button" id="accountMenuButton" type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">
         <span class="avatar">LU</span><span class="account-name">Local Test User</span><span class="account-chevron" aria-hidden="true">⌄</span>
@@ -33,16 +38,131 @@
 
   <main id="workspace">
     <section class="view active" id="dashboardView">
+      <div class="dashboard-overview-layout">
+        <div class="metric-grid">
+          <article class="metric-card"><span>Open POs</span><strong id="openPoCount">0</strong><small>Open PO lines with a PO number</small></article>
+          <article class="metric-card"><span>PO Pending Issuance</span><strong id="poPendingIssuanceCount">0</strong><small>POs currently highlighted in yellow</small></article>
+          <article class="metric-card"><span>Date Attention Required</span><strong id="dateAttentionCount">0</strong><small>Due within one month or beyond target date</small></article>
+        </div>
+
+        <section class="dashboard-application-chart" aria-labelledby="receiverChartTitle">
+          <div class="dashboard-chart-heading">
+            <div><h2 id="receiverChartTitle">PR Applications by Receiver</h2><p>Distribution of saved applications</p></div>
+          </div>
+          <div class="dashboard-chart-body">
+            <div class="receiver-pie-chart" id="receiverPieChart" role="img" aria-label="No saved PR applications"><div class="receiver-pie-center"><strong id="receiverChartTotal">0</strong><span>Total Applications</span></div></div>
+            <ul class="receiver-chart-legend" id="receiverChartLegend"></ul>
+          </div>
+        </section>
+      </div>
+
+    </section>
+
+    <section class="view application-view" id="applicationView" hidden>
       <div class="page-heading">
-        <div><h1>PR / PO Status Overview</h1></div>
+        <button class="primary-button" id="createApplicationButton" type="button">＋ Create</button>
+      </div>
+      <div class="application-layout">
+        <aside class="application-sidebar" aria-label="PR Application navigation">
+          <button class="application-nav-item active" type="button" data-receiver="Elaine Hu" title="Elaine Hu"><span class="application-person-dot" aria-hidden="true"></span><span>Elaine Hu</span><small data-count-for="Elaine Hu">0</small></button>
+          <button class="application-nav-item" type="button" data-receiver="Olivia Fang" title="Olivia Fang"><span class="application-person-dot" aria-hidden="true"></span><span>Olivia Fang</span><small data-count-for="Olivia Fang">0</small></button>
+          <button class="application-nav-item" type="button" data-receiver="Jack Wang" title="Jack Wang"><span class="application-person-dot" aria-hidden="true"></span><span>Jack Wang</span><small data-count-for="Jack Wang">0</small></button>
+          <button class="application-nav-item" type="button" data-receiver="Xingyue Jiang" title="Xingyue Jiang"><span class="application-person-dot" aria-hidden="true"></span><span>Xingyue Jiang</span><small data-count-for="Xingyue Jiang">0</small></button>
+          <label class="application-search"><span>Search</span><input id="applicationSearchInput" type="search" placeholder="PR Number" autocomplete="off"></label>
+        </aside>
+        <section class="panel application-content">
+          <div class="application-empty" id="applicationEmptyState">
+            <div class="application-empty-icon" aria-hidden="true">▦</div>
+            <h2 id="applicationEmptyTitle">No applications</h2>
+            <p>Saved PR applications assigned to this receiver will appear here.</p>
+          </div>
+          <div class="application-overview" id="applicationOverview" hidden>
+            <div class="application-overview-columns" aria-hidden="true"><span></span><span>PR Number</span><span>Approval Department Code and Name</span><span>Requestor</span><span>PR Overview</span><span>Amount Before Tax</span><span>Currency</span><span>Actions</span></div>
+            <div class="application-overview-list" id="applicationOverviewList"></div>
+          </div>
+        </section>
       </div>
 
-      <div class="metric-grid">
-        <article class="metric-card"><span>Open POs</span><strong id="openPoCount">0</strong><small>Records with a PO number</small></article>
-        <article class="metric-card"><span>PO Pending Issuance</span><strong id="poPendingIssuanceCount">0</strong><small>POs currently highlighted in yellow</small></article>
-        <article class="metric-card"><span>Date Attention Required</span><strong id="dateAttentionCount">0</strong><small>Due within one month or beyond target date</small></article>
-      </div>
+      <div class="application-form-window" id="applicationFormWindow" hidden>
+        <form class="application-form" id="applicationForm">
+          <div class="application-form-heading">
+            <button class="form-window-close" id="cancelApplicationButton" type="button" aria-label="Close form">×</button>
+          </div>
 
+          <section class="application-form-section">
+            <div class="procurement-form-section-heading application-section-heading">
+              <span>01</span>
+              <div><h3>PR Overview</h3><p>Line details, delivery dates and request context</p></div>
+              <div class="application-line-actions"><button class="secondary-button add-pr-line-button" id="addPrLineButton" type="button">＋ Add Line</button></div>
+            </div>
+            <div class="pr-line-scroll">
+              <div class="pr-line-headings" aria-hidden="true">
+                <span>PR Overview</span><span>PR Line No.</span><span>PR Description</span><span>Category</span><span>Currency</span><span>Amount Before Tax</span><span>Need By Date (for Items)</span><span>Service Start Date</span><span>Service End Date</span><span>Ship-to Address</span>
+              </div>
+              <div class="pr-line-rows" id="prLineRows">
+                <div class="pr-line-fields">
+                  <textarea name="prOverview[]" rows="3" aria-label="PR Overview"></textarea>
+                  <input name="prLineNo[]" type="text" aria-label="PR Line No.">
+                  <textarea name="prDescription[]" rows="3" aria-label="PR Description"></textarea>
+                  <textarea name="category[]" rows="3" aria-label="Category"></textarea>
+                  <input name="currency[]" type="text" aria-label="Currency">
+                  <input name="amountBeforeTax[]" type="text" inputmode="decimal" aria-label="Amount Before Tax">
+                  <input name="needByDate[]" type="date" aria-label="Need By Date (for Items)">
+                  <input name="serviceStartDate[]" type="date" aria-label="Service Start Date">
+                  <input name="serviceEndDate[]" type="date" aria-label="Service End Date">
+                  <textarea name="shipToAddress[]" rows="3" aria-label="Ship-to Address"></textarea>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="application-form-section">
+            <div class="procurement-form-section-heading"><span>02</span><div><h3>Request &amp; Approval</h3><p>Receiver and approval routing</p></div></div>
+            <div class="application-form-grid">
+              <label><span>Requestor</span><input name="requestor" type="text"></label>
+              <label><span>Receiver</span><select name="receiver"><option value=""></option><option>Elaine Hu</option><option>Olivia Fang</option><option>Jack Wang</option><option>Xingyue Jiang</option></select></label>
+              <label><span>Acceptor</span><input name="acceptor" type="text"></label>
+              <label><span>Approval Department Code and Name</span><input name="approvalDepartment" type="text"></label>
+              <label class="field-with-note"><span>Approval Project Code</span><input name="approvalProject" type="text"><small>If project approval is required, please enter the department code and name as well</small></label>
+              <label><span>Direct Supervisor</span><input name="directSupervisor" type="text"></label>
+              <label><span>Second Supervisor</span><input name="secondSupervisor" type="text"></label>
+              <label><span>Final Approver</span><input name="finalApprover" type="text"></label>
+            </div>
+          </section>
+
+          <section class="application-form-section expense-allocation-section">
+            <div class="procurement-form-section-heading application-section-heading">
+              <span>03</span>
+              <div><h3>Expense Allocation</h3><p>Department and project cost allocation</p></div>
+              <div class="application-line-actions"><button class="secondary-button add-pr-line-button" id="addExpenseLineButton" type="button">＋ Add Line</button></div>
+            </div>
+            <div class="expense-line-rows" id="expenseLineRows">
+              <div class="expense-line-fields">
+                <label><span>PR Line No.</span><input name="expensePrLineNo[]" type="text"></label>
+                <label><span>Department Code</span><input name="expenseDepartmentCode[]" type="text"></label>
+                <label class="expense-project-field"><span>Project Code</span><input name="expenseProjectCode[]" type="text"><small>If allocated to a project team, please enter the department code as well</small></label>
+                <label><span>Proportion / Amount</span><input name="expenseProportionAmount[]" type="text"></label>
+              </div>
+            </div>
+
+            <div class="supporting-documents">
+              <h4>Supporting Documents</h4>
+              <div class="supporting-drop-zone" id="supportingDropZone" role="button" tabindex="0" aria-label="Drag and drop supporting documents">
+                <input id="supportingFileInput" type="file" multiple hidden>
+                <span class="supporting-drop-icon" aria-hidden="true">⇧</span>
+                <strong>Drag and drop files here</strong>
+                <small>Images, email messages (.eml, .msg), documents, spreadsheets, PDFs, ZIP files, and other formats are supported</small>
+              </div>
+              <p class="supporting-documents-note">PR template, request approval email, quotation if applicable</p>
+              <div class="supporting-file-list" id="supportingFileList" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <div class="application-form-actions">
+            <button class="primary-button" id="saveApplicationButton" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
     </section>
 
     <section class="view settings-view" id="settingsView" hidden>
@@ -72,7 +192,6 @@
 
     <section class="view placeholder-view" id="placeholderView" hidden>
       <div class="page-heading">
-        <div><h1 id="placeholderTitle">PR / PO Tracker</h1></div>
         <button class="primary-button" id="newRequestButton" type="button">＋ Import Record</button>
       </div>
       <section class="panel requests-panel">
@@ -116,6 +235,6 @@
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="script.js"></script>
+  <script src="script.js?v=20261203-18"></script>
 </body>
 </html>

@@ -138,12 +138,244 @@ const personSearchResult = document.querySelector('#personSearchResult');
 const peopleList = document.querySelector('#peopleList');
 const accountMenuButton = document.querySelector('#accountMenuButton');
 const accountMenu = document.querySelector('#accountMenu');
+const languageToggle = document.querySelector('#languageToggle');
+const languageToggleLabel = document.querySelector('#languageToggleLabel');
 const excelFileInput = document.querySelector('#excelFileInput');
 const excelDropZone = document.querySelector('#excelDropZone');
 const dropPrompt = document.querySelector('#dropPrompt');
 const excelFileList = document.querySelector('#excelFileList');
 const importStatus = document.querySelector('#importStatus');
 const confirmExcelImport = document.querySelector('#confirmExcelImport');
+const createApplicationButton = document.querySelector('#createApplicationButton');
+const applicationForm = document.querySelector('#applicationForm');
+const applicationFormWindow = document.querySelector('#applicationFormWindow');
+const applicationEmptyState = document.querySelector('#applicationEmptyState');
+const prLineRows = document.querySelector('#prLineRows');
+const initialPrLine = prLineRows.querySelector('.pr-line-fields');
+const expenseLineRows = document.querySelector('#expenseLineRows');
+const initialExpenseLine = expenseLineRows.querySelector('.expense-line-fields');
+const supportingDropZone = document.querySelector('#supportingDropZone');
+const supportingFileInput = document.querySelector('#supportingFileInput');
+const supportingFileList = document.querySelector('#supportingFileList');
+let supportingFiles = [];
+let supportingFileUrls = [];
+const applicationOverview = document.querySelector('#applicationOverview');
+const applicationOverviewList = document.querySelector('#applicationOverviewList');
+const applicationEmptyTitle = document.querySelector('#applicationEmptyTitle');
+const applicationSearchInput = document.querySelector('#applicationSearchInput');
+const saveApplicationButton = document.querySelector('#saveApplicationButton');
+const addPrLineButton = document.querySelector('#addPrLineButton');
+const addExpenseLineButton = document.querySelector('#addExpenseLineButton');
+const receiverPieChart = document.querySelector('#receiverPieChart');
+const receiverChartLegend = document.querySelector('#receiverChartLegend');
+const receiverChartTotal = document.querySelector('#receiverChartTotal');
+const applicationPeople = ['Elaine Hu', 'Olivia Fang', 'Jack Wang', 'Xingyue Jiang'];
+const applicationReceiverColors = ['#5d8fd5', '#e19b42', '#d66f6f', '#a879cf'];
+let activeApplicationReceiver = 'Elaine Hu';
+let savedApplications = [];
+let editingApplicationId = null;
+
+const chineseTranslations = {
+  'Skip to content': '跳至主要内容',
+  'Dashboard': '仪表板',
+  'PR Application': 'PR 申请',
+  'PR / PO Tracker': 'PR / PO 追踪',
+  'Settings': '设置',
+  'Log out': '退出登录',
+  'Administrator': '管理员',
+  'Open POs': '未结 PO',
+  'Open PO lines with a PO number': '状态为未结且已有 PO 编号的行',
+  'PO Pending Issuance': '待签发 PO',
+  'POs currently highlighted in yellow': '当前以黄色高亮的 PO',
+  'Date Attention Required': '日期需关注',
+  'Due within one month or beyond target date': '一个月内到期或已超过目标日期',
+  'PR Applications by Receiver': '按接收人统计 PR 申请',
+  'Distribution of saved applications': '已保存申请的分布',
+  'Total Applications': '申请总数',
+  '＋ Create': '＋ 新建',
+  'Search': '搜索',
+  'No applications': '暂无申请',
+  'Saved PR applications assigned to this receiver will appear here.': '分配给该接收人的 PR 申请将显示在这里。',
+  'PR Number': 'PR 编号',
+  'PR No.': 'PR 编号',
+  'PR Overview': 'PR 概述',
+  'PR Line No.': 'PR 行号',
+  'PR Description': 'PR 描述',
+  'Category': '类别',
+  'Currency': '币种',
+  'Amount Before Tax': '税前金额',
+  'Need By Date (for Items)': '需求日期（物品）',
+  'Service Start Date': '服务开始日期',
+  'Service End Date': '服务结束日期',
+  'Ship-to Address': '收货地址',
+  '＋ Add Line': '＋ 添加一行',
+  'Request & Approval': '申请与审批',
+  'Receiver and approval routing': '接收人与审批流程',
+  'Requestor': '申请人',
+  'Receiver': '接收人',
+  'Acceptor': '验收人',
+  'Approval Department Code and Name': '审批部门编码和名称',
+  'Approval Project Code': '审批项目编码',
+  'Direct Supervisor': '直属主管',
+  'Second Supervisor': '第二级主管',
+  'Final Approver': '最终审批人',
+  'If project approval is required, please enter the department code and name as well': '如需项目审批，请同时填写部门编码和名称',
+  'Expense Allocation': '费用分摊',
+  'Department and project cost allocation': '部门与项目费用分摊',
+  'Department Code': '部门编码',
+  'Project Code': '项目编码',
+  'Proportion / Amount': '比例 / 金额',
+  'If allocated to a project team, please enter the department code as well': '如分摊至项目组，请同时填写部门编码',
+  'Supporting Documents': '支持文件',
+  'Drag and drop files here': '将文件拖放到此处',
+  'Images, email messages (.eml, .msg), documents, spreadsheets, PDFs, ZIP files, and other formats are supported': '支持图片、邮件（.eml、.msg）、文档、表格、PDF、ZIP 及其他格式',
+  'PR template, request approval email, quotation if applicable': 'PR 模板、需求审批邮件、报价（如有）',
+  'Save': '保存',
+  'Permission Management': '权限管理',
+  'ACCESS CONTROL': '访问控制',
+  'Administrators can view all PR / PO data and use every system function.': '管理员可以查看所有 PR / PO 数据并使用系统全部功能。',
+  'Assigned people': '已分配人员',
+  'Add administrator': '添加管理员',
+  'Name / Employee ID': '姓名 / 员工编号',
+  '＋ Import Record': '＋ 导入记录',
+  'PR Preparer': 'PR 创建人',
+  'PR Line Description': 'PR 行描述',
+  'PR Creation Date': 'PR 创建日期',
+  'PR Status': 'PR 状态',
+  'PO No.': 'PO 编号',
+  'PO Creation Date': 'PO 创建日期',
+  'Need By Date': '需求日期',
+  'Service Period Start Date': '服务期开始日期',
+  'Service Period End Date': '服务期结束日期',
+  'PO Line Status': 'PO 行状态',
+  'PO Line Amount': 'PO 行金额',
+  'Received Amount': '已收货金额',
+  'Billed Amount': '已开票金额',
+  'Remark': '备注',
+  'Actions': '操作',
+  'Import from Excel': '从 Excel 导入',
+  'Drop one or more Excel files. All worksheets will be read and combined.': '拖入一个或多个 Excel 文件，系统将读取并合并所有工作表。',
+  'Drag & drop Excel file here': '将 Excel 文件拖放到此处',
+  'Release to import .xlsx, .xls or .csv': '松开以导入 .xlsx、.xls 或 .csv 文件',
+  'The importer reads the 14 PR / PO tracking fields from every worksheet and ignores other columns.': '系统读取每个工作表中的 14 个 PR / PO 追踪字段，并忽略其他列。',
+  'Import Record': '导入记录',
+  'Sign in as Local Test User': '以本地测试用户身份登录',
+  'You have logged out': '您已退出登录',
+  'Your PR and PO tracking data remains available when you sign back in.': '重新登录后，PR 和 PO 追踪数据仍然可用。'
+};
+const englishTranslations = Object.fromEntries(Object.entries(chineseTranslations).map(([english, chinese]) => [chinese, english]));
+let currentLanguage = 'en';
+
+function translateElement(root, translations) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode);
+  textNodes.forEach(node => {
+    const original = node.nodeValue;
+    const value = original.trim();
+    if (!translations[value]) return;
+    node.nodeValue = original.replace(value, translations[value]);
+  });
+  root.querySelectorAll?.('[placeholder]').forEach(element => {
+    const value = element.getAttribute('placeholder');
+    const placeholderTranslations = currentLanguage === 'zh'
+      ? { 'PR Number': 'PR 编号', 'Enter a name or employee ID': '输入姓名或员工编号', 'PR, PO, requestor, description...': '搜索 PR、PO、申请人或描述...' }
+      : { 'PR 编号': 'PR Number', '输入姓名或员工编号': 'Enter a name or employee ID', '搜索 PR、PO、申请人或描述...': 'PR, PO, requestor, description...' };
+    if (placeholderTranslations[value]) element.setAttribute('placeholder', placeholderTranslations[value]);
+  });
+}
+
+function setLanguage(language, persist = true) {
+  currentLanguage = language === 'zh' ? 'zh' : 'en';
+  document.documentElement.lang = currentLanguage === 'zh' ? 'zh-CN' : 'en';
+  translateElement(document.body, currentLanguage === 'zh' ? chineseTranslations : englishTranslations);
+  languageToggleLabel.textContent = currentLanguage === 'zh' ? 'EN' : '中文';
+  const label = currentLanguage === 'zh' ? '切换为英文' : 'Switch to Chinese';
+  languageToggle.setAttribute('aria-label', label);
+  languageToggle.title = label;
+  if (persist) {
+    try { localStorage.setItem('pr-office-language', currentLanguage); } catch { /* Keep the current session language. */ }
+  }
+}
+
+languageToggle.addEventListener('click', () => setLanguage(currentLanguage === 'en' ? 'zh' : 'en'));
+
+try {
+  const storedApplications = JSON.parse(localStorage.getItem('pr-applications') || '[]');
+  if (Array.isArray(storedApplications)) savedApplications = storedApplications;
+} catch {
+  savedApplications = [];
+}
+
+function openSupportingFileDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('pr-office-supporting-files', 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('files')) request.result.createObjectStore('files', { keyPath: 'id' });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function storeSupportingFile(file) {
+  const id = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const database = await openSupportingFileDatabase();
+  await new Promise((resolve, reject) => {
+    const transaction = database.transaction('files', 'readwrite');
+    transaction.objectStore('files').put({ id, name: file.name, size: file.size, type: file.type, blob: file });
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error);
+  });
+  database.close();
+  return { id, name: file.name, size: file.size, type: file.type };
+}
+
+async function loadSupportingFile(file) {
+  if (file instanceof Blob || file.blob instanceof Blob || !file.id) return file;
+  const database = await openSupportingFileDatabase();
+  try {
+    const storedFile = await new Promise((resolve, reject) => {
+      const request = database.transaction('files', 'readonly').objectStore('files').get(file.id);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    return storedFile?.blob ? { ...file, blob: storedFile.blob } : file;
+  } finally {
+    database.close();
+  }
+}
+
+async function downloadSupportingFile(file) {
+  let blob = file instanceof Blob ? file : (file.blob instanceof Blob ? file.blob : null);
+  try {
+    if (!blob && file.id) {
+      const database = await openSupportingFileDatabase();
+      const storedFile = await new Promise((resolve, reject) => {
+        const request = database.transaction('files', 'readonly').objectStore('files').get(file.id);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      database.close();
+      blob = storedFile?.blob || null;
+    }
+  } catch {
+    showToast('This file could not be loaded. Please try again.');
+    return;
+  }
+  if (!blob) {
+    showToast('This file is unavailable for download.');
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name || 'supporting-document';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
 const poContextMenu = document.createElement('div');
 poContextMenu.className = 'po-context-menu';
 poContextMenu.hidden = true;
@@ -313,7 +545,11 @@ function hasUpcomingDateWarning(item) {
 }
 
 function updateMetrics() {
-  document.querySelector('#openPoCount').textContent = records.filter(item => item.poNumber && item.poNumber !== '—').length;
+  document.querySelector('#openPoCount').textContent = records.filter(item =>
+    String(item.poLineStatus || '').trim().toLowerCase() === 'open'
+    && item.poNumber
+    && item.poNumber !== '—'
+  ).length;
   document.querySelector('#poPendingIssuanceCount').textContent = records.filter(isRecentPo).length;
   document.querySelector('#dateAttentionCount').textContent = records.filter(hasUpcomingDateWarning).length;
 }
@@ -332,7 +568,7 @@ function render() {
     const highlightPo = isRecentPo(item);
     row.innerHTML = `
       <td>${escapeHtml(item.prPreparer)}</td>
-      <td><strong>${escapeHtml(item.prNumber)}</strong></td>
+      <td>${escapeHtml(item.prNumber)}</td>
       <td>${escapeHtml(item.prLineDescription)}</td>
       <td>${escapeHtml(item.prCreationDate)}</td>
       <td><span class="${statusClass(item.prStatus)}">${escapeHtml(item.prStatus)}</span></td>
@@ -392,6 +628,8 @@ function render() {
 function showToast(message) {
   window.clearTimeout(toastTimer);
   pendingUndoAction = null;
+  const toastHost = applicationFormWindow.hidden ? document.body : applicationFormWindow;
+  if (toast.parentElement !== toastHost) toastHost.appendChild(toast);
   toast.textContent = message;
   toast.classList.add('show');
   toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2400);
@@ -400,6 +638,8 @@ function showToast(message) {
 function showUndoToast(message, undo) {
   window.clearTimeout(toastTimer);
   pendingUndoAction = undo;
+  const toastHost = applicationFormWindow.hidden ? document.body : applicationFormWindow;
+  if (toast.parentElement !== toastHost) toastHost.appendChild(toast);
   toast.replaceChildren(document.createTextNode(message));
   const undoButton = document.createElement('button');
   undoButton.type = 'button';
@@ -440,14 +680,14 @@ document.addEventListener('keydown', event => {
 searchInput.addEventListener('input', render);
 
 function showView(view, sourceButton = null) {
-  const validView = ['dashboard', 'requests', 'settings'].includes(view) ? view : 'dashboard';
+  const validView = ['dashboard', 'application', 'requests', 'settings'].includes(view) ? view : 'dashboard';
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
   if (sourceButton) sourceButton.classList.add('active');
   document.querySelector('#dashboardView').hidden = validView !== 'dashboard';
+  document.querySelector('#applicationView').hidden = validView !== 'application';
   settingsView.hidden = validView !== 'settings';
   const placeholder = validView === 'requests';
   document.querySelector('#placeholderView').hidden = !placeholder;
-  if (placeholder && sourceButton) document.querySelector('#placeholderTitle').textContent = sourceButton.textContent.trim();
   try {
     localStorage.setItem('pr-po-current-view', validView);
   } catch {
@@ -458,6 +698,484 @@ function showView(view, sourceButton = null) {
 document.querySelectorAll('.nav-item').forEach(button => button.addEventListener('click', () => {
   showView(button.dataset.view, button);
 }));
+
+createApplicationButton.addEventListener('click', () => {
+  editingApplicationId = null;
+  saveApplicationButton.textContent = 'Save';
+  applicationForm.reset();
+  prLineRows.replaceChildren(initialPrLine);
+  expenseLineRows.replaceChildren(initialExpenseLine);
+  supportingFiles = [];
+  renderSupportingFiles();
+  updateLineRemoveControls();
+  setApplicationFormMode(false);
+  applicationEmptyState.hidden = true;
+  applicationOverview.hidden = true;
+  applicationFormWindow.hidden = false;
+  document.body.classList.add('form-window-open');
+  applicationForm.querySelector('input, textarea').focus();
+});
+
+document.querySelector('#addPrLineButton').addEventListener('click', () => {
+  const newLine = initialPrLine.cloneNode(true);
+  newLine.querySelectorAll('input, textarea').forEach(field => { field.value = ''; });
+  prLineRows.appendChild(newLine);
+  updateLineRemoveControls();
+  newLine.querySelector('input, textarea').focus();
+});
+
+document.querySelector('#addExpenseLineButton').addEventListener('click', () => {
+  const newLine = initialExpenseLine.cloneNode(true);
+  newLine.querySelectorAll('input').forEach(input => { input.value = ''; });
+  expenseLineRows.appendChild(newLine);
+  updateLineRemoveControls();
+  newLine.querySelector('input').focus();
+});
+
+function addLineRemoveControls(container, rowSelector) {
+  const rows = [...container.querySelectorAll(rowSelector)];
+  rows.forEach(row => row.querySelector('.line-remove-button')?.remove());
+  rows.slice(1).forEach(row => {
+    const removeButton = document.createElement('button');
+    removeButton.className = 'line-remove-button';
+    removeButton.type = 'button';
+    removeButton.setAttribute('aria-label', 'Remove this line');
+    removeButton.title = 'Remove this line';
+    removeButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>';
+    removeButton.addEventListener('click', () => {
+      const nextRow = row.nextSibling;
+      row.remove();
+      updateLineRemoveControls();
+      showUndoToast('Line removed.', () => {
+        container.insertBefore(row, nextRow);
+        updateLineRemoveControls();
+      });
+    });
+    row.appendChild(removeButton);
+  });
+}
+
+function updateLineRemoveControls() {
+  addLineRemoveControls(prLineRows, '.pr-line-fields');
+  addLineRemoveControls(expenseLineRows, '.expense-line-fields');
+}
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function renderSupportingFiles() {
+  supportingFileUrls.forEach(url => URL.revokeObjectURL(url));
+  supportingFileUrls = [];
+  supportingFileList.replaceChildren();
+  supportingFiles.forEach((file, index) => {
+    const item = document.createElement('div');
+    item.className = 'supporting-file-item';
+    item.innerHTML = `<span class="supporting-file-icon" aria-hidden="true">▤</span><a class="supporting-file-download"><strong></strong><small></small></a><button class="supporting-file-remove" type="button" aria-label="Remove file">×</button>`;
+    const downloadLink = item.querySelector('.supporting-file-download');
+    downloadLink.querySelector('strong').textContent = file.name;
+    downloadLink.querySelector('small').textContent = formatFileSize(file.size);
+    const blob = file instanceof Blob ? file : (file.blob instanceof Blob ? file.blob : null);
+    if (blob) {
+      const url = URL.createObjectURL(blob);
+      supportingFileUrls.push(url);
+      downloadLink.href = url;
+      downloadLink.download = file.name || 'supporting-document';
+      downloadLink.setAttribute('aria-label', `Download ${file.name || 'supporting document'}`);
+    } else {
+      downloadLink.href = '#';
+      downloadLink.setAttribute('role', 'button');
+      downloadLink.addEventListener('click', event => {
+        event.preventDefault();
+        void downloadSupportingFile(file);
+      });
+    }
+    item.querySelector('.supporting-file-remove').addEventListener('click', () => {
+      supportingFiles.splice(index, 1);
+      renderSupportingFiles();
+    });
+    supportingFileList.appendChild(item);
+  });
+}
+
+function addSupportingFiles(files) {
+  supportingFiles.push(...Array.from(files));
+  renderSupportingFiles();
+}
+
+function setApplicationFormMode(readOnly) {
+  applicationForm.classList.toggle('application-form-readonly', readOnly);
+  saveApplicationButton.hidden = readOnly;
+  addPrLineButton.hidden = readOnly;
+  addExpenseLineButton.hidden = readOnly;
+  applicationForm.querySelectorAll('input, textarea, select').forEach(field => { field.disabled = readOnly; });
+}
+
+function setNamedValue(name, value) {
+  const field = applicationForm.elements.namedItem(name);
+  if (field && !('length' in field && !field.tagName)) field.value = value || '';
+}
+
+function fillApplicationLine(row, record, index) {
+  const values = {
+    'prOverview[]': record.prOverview?.[index],
+    'prLineNo[]': record.prLineNo?.[index],
+    'prDescription[]': record.prDescription?.[index],
+    'category[]': record.category?.[index],
+    'currency[]': record.currency?.[index],
+    'amountBeforeTax[]': record.amountBeforeTax?.[index],
+    'needByDate[]': record.needByDate?.[index],
+    'serviceStartDate[]': record.serviceStartDate?.[index],
+    'serviceEndDate[]': record.serviceEndDate?.[index],
+    'shipToAddress[]': record.shipToAddress?.[index]
+  };
+  row.querySelectorAll('input, textarea').forEach(field => { field.value = values[field.name] || ''; });
+}
+
+async function openApplicationView(record, mode = 'view') {
+  applicationForm.reset();
+  prLineRows.replaceChildren(initialPrLine);
+  expenseLineRows.replaceChildren(initialExpenseLine);
+  const prLineCount = Math.max(record.prOverview?.length || 0, record.prLineNo?.length || 0, 1);
+  for (let index = 1; index < prLineCount; index += 1) prLineRows.appendChild(initialPrLine.cloneNode(true));
+  [...prLineRows.querySelectorAll('.pr-line-fields')].forEach((row, index) => fillApplicationLine(row, record, index));
+
+  const expenseLineCount = Math.max(record.expensePrLineNo?.length || 0, 1);
+  for (let index = 1; index < expenseLineCount; index += 1) expenseLineRows.appendChild(initialExpenseLine.cloneNode(true));
+  [...expenseLineRows.querySelectorAll('.expense-line-fields')].forEach((row, index) => {
+    const values = [record.expensePrLineNo?.[index], record.expenseDepartmentCode?.[index], record.expenseProjectCode?.[index], record.expenseProportionAmount?.[index]];
+    row.querySelectorAll('input').forEach((field, fieldIndex) => { field.value = values[fieldIndex] || ''; });
+  });
+  updateLineRemoveControls();
+
+  setNamedValue('requestor', record.requestor);
+  setNamedValue('receiver', record.receiver);
+  setNamedValue('acceptor', record.acceptor);
+  setNamedValue('approvalDepartment', record.approvalDepartment);
+  setNamedValue('approvalProject', record.approvalProject);
+  setNamedValue('directSupervisor', record.directSupervisor);
+  setNamedValue('secondSupervisor', record.secondSupervisor);
+  setNamedValue('finalApprover', record.finalApprover);
+  supportingFiles = record.supportingDocuments
+    ? await Promise.all(record.supportingDocuments.map(async file => {
+      try {
+        return await loadSupportingFile({ ...file });
+      } catch {
+        return { ...file };
+      }
+    }))
+    : [];
+  renderSupportingFiles();
+  const readOnly = mode === 'view';
+  editingApplicationId = mode === 'edit' ? record.id : null;
+  saveApplicationButton.textContent = mode === 'edit' ? 'Update' : 'Save';
+  setApplicationFormMode(readOnly);
+  applicationEmptyState.hidden = true;
+  applicationOverview.hidden = true;
+  applicationFormWindow.hidden = false;
+  document.body.classList.add('form-window-open');
+}
+
+function renderApplicationOverview() {
+  const searchQuery = applicationSearchInput.value.trim().toLowerCase();
+  const records = savedApplications.filter(record => record.receiver === activeApplicationReceiver
+    && (!searchQuery || String(record.prNumber || '').toLowerCase().includes(searchQuery)));
+  applicationEmptyTitle.textContent = searchQuery ? 'No matching applications' : 'No applications';
+  applicationEmptyState.hidden = records.length > 0;
+  applicationOverview.hidden = records.length === 0;
+  applicationOverviewList.replaceChildren();
+
+  applicationPeople.forEach(person => {
+    const count = savedApplications.filter(record => record.receiver === person).length;
+    document.querySelector(`[data-count-for="${person}"]`).textContent = count;
+  });
+
+  renderApplicationReceiverChart();
+
+  records.slice().reverse().forEach(record => {
+    const card = document.createElement('article');
+    card.className = 'application-overview-card';
+    const selectCell = document.createElement('span');
+    selectCell.className = 'application-select-cell';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = Boolean(record.selected);
+    checkbox.setAttribute('aria-label', `Select PR application ${record.prNumber || ''}`.trim());
+    checkbox.addEventListener('click', event => event.stopPropagation());
+    checkbox.addEventListener('keydown', event => event.stopPropagation());
+    checkbox.addEventListener('change', () => {
+      const previousValue = Boolean(record.selected);
+      record.selected = checkbox.checked;
+      try {
+        localStorage.setItem('pr-applications', JSON.stringify(savedApplications));
+      } catch {
+        record.selected = previousValue;
+        checkbox.checked = previousValue;
+        showToast('Selection could not be saved. Please try again.');
+      }
+    });
+    selectCell.appendChild(checkbox);
+    card.appendChild(selectCell);
+    const prNumberInput = document.createElement('input');
+    prNumberInput.className = 'application-pr-number-input';
+    prNumberInput.type = 'text';
+    prNumberInput.value = record.prNumber || '';
+    prNumberInput.setAttribute('aria-label', 'PR Number');
+    prNumberInput.addEventListener('click', event => event.stopPropagation());
+    prNumberInput.addEventListener('keydown', event => event.stopPropagation());
+    let prNumberSaveTimer;
+    const savePrNumber = () => {
+      clearTimeout(prNumberSaveTimer);
+      try {
+        localStorage.setItem('pr-applications', JSON.stringify(savedApplications));
+      } catch {
+        showToast('PR Number could not be saved. Please try again.');
+      }
+    };
+    prNumberInput.addEventListener('input', () => {
+      record.prNumber = prNumberInput.value;
+      clearTimeout(prNumberSaveTimer);
+      prNumberSaveTimer = setTimeout(savePrNumber, 250);
+    });
+    prNumberInput.addEventListener('change', savePrNumber);
+    prNumberInput.addEventListener('blur', savePrNumber);
+    card.appendChild(prNumberInput);
+    const values = [
+      record.approvalDepartment || '—',
+      record.requestor || '—',
+      record.prOverview?.filter(Boolean).join(' | ') || '—',
+      record.amountBeforeTax?.filter(Boolean).join(' | ') || '—',
+      record.currency?.filter(Boolean).join(' | ') || '—'
+    ];
+    values.forEach(value => {
+      const cell = document.createElement('span');
+      cell.textContent = value;
+      cell.title = value;
+      card.appendChild(cell);
+    });
+    const actions = document.createElement('span');
+    actions.className = 'application-row-actions';
+    const menuButton = document.createElement('button');
+    menuButton.className = 'application-row-menu-button';
+    menuButton.type = 'button';
+    menuButton.textContent = '⋯';
+    menuButton.setAttribute('aria-label', 'Application actions');
+    menuButton.setAttribute('aria-haspopup', 'menu');
+    menuButton.setAttribute('aria-expanded', 'false');
+    const actionMenu = document.createElement('span');
+    actionMenu.className = 'application-row-menu';
+    actionMenu.setAttribute('role', 'menu');
+    actionMenu.hidden = true;
+    const editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.textContent = 'Edit';
+    editButton.setAttribute('role', 'menuitem');
+    editButton.setAttribute('aria-label', `Edit PR application ${record.prNumber || ''}`.trim());
+    editButton.addEventListener('click', event => {
+      event.stopPropagation();
+      void openApplicationView(record, 'edit');
+    });
+    const copyButton = document.createElement('button');
+    copyButton.type = 'button';
+    copyButton.textContent = 'Copy';
+    copyButton.setAttribute('role', 'menuitem');
+    copyButton.setAttribute('aria-label', `Copy PR application ${record.prNumber || ''}`.trim());
+    copyButton.addEventListener('click', event => {
+      event.stopPropagation();
+      void openApplicationView(record, 'copy');
+    });
+    menuButton.addEventListener('click', event => {
+      event.stopPropagation();
+      document.querySelectorAll('.application-row-menu').forEach(menu => {
+        if (menu !== actionMenu) menu.hidden = true;
+      });
+      document.querySelectorAll('.application-row-menu-button').forEach(button => {
+        if (button !== menuButton) button.setAttribute('aria-expanded', 'false');
+      });
+      actionMenu.hidden = !actionMenu.hidden;
+      menuButton.setAttribute('aria-expanded', String(!actionMenu.hidden));
+    });
+    actionMenu.addEventListener('click', event => event.stopPropagation());
+    actionMenu.append(editButton, copyButton);
+    actions.append(menuButton, actionMenu);
+    card.appendChild(actions);
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', 'View PR application');
+    card.addEventListener('click', () => openApplicationView(record));
+    card.addEventListener('keydown', event => {
+      if (event.target !== card) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openApplicationView(record);
+      }
+    });
+    applicationOverviewList.appendChild(card);
+  });
+}
+
+applicationSearchInput.addEventListener('input', renderApplicationOverview);
+
+function renderApplicationReceiverChart() {
+  const counts = applicationPeople.map(person => savedApplications.filter(record => record.receiver === person).length);
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  receiverChartTotal.textContent = String(total);
+  receiverChartLegend.replaceChildren();
+
+  let currentPercent = 0;
+  const coloredSegmentCount = counts.filter(Boolean).length;
+  const segments = counts.flatMap((count, index) => {
+    if (!count || !total) return [];
+    const start = currentPercent;
+    currentPercent += (count / total) * 100;
+    if (coloredSegmentCount === 1) return [`${applicationReceiverColors[index]} ${start}% ${currentPercent}%`];
+    const halfGap = Math.min(.5, (currentPercent - start) / 4);
+    return [
+      `#fff ${start}% ${start + halfGap}%`,
+      `${applicationReceiverColors[index]} ${start + halfGap}% ${currentPercent - halfGap}%`,
+      `#fff ${currentPercent - halfGap}% ${currentPercent}%`
+    ];
+  });
+  receiverPieChart.style.background = total ? `conic-gradient(${segments.join(', ')})` : '#edf2f7';
+  receiverPieChart.setAttribute('aria-label', total
+    ? applicationPeople.map((person, index) => `${person}: ${counts[index]}`).join(', ')
+    : 'No saved PR applications');
+
+  applicationPeople.forEach((person, index) => {
+    const item = document.createElement('li');
+    const percent = total ? ((counts[index] / total) * 100).toFixed(1) : '0.0';
+    item.innerHTML = `<span class="receiver-legend-dot" style="--receiver-color:${applicationReceiverColors[index]}"></span><span class="receiver-legend-name">${person}<small>${counts[index]} application${counts[index] === 1 ? '' : 's'}</small></span><strong>${percent}%</strong>`;
+    receiverChartLegend.appendChild(item);
+  });
+}
+
+function closeApplicationRowMenus() {
+  document.querySelectorAll('.application-row-menu').forEach(menu => { menu.hidden = true; });
+  document.querySelectorAll('.application-row-menu-button').forEach(button => button.setAttribute('aria-expanded', 'false'));
+}
+
+document.addEventListener('click', closeApplicationRowMenus);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeApplicationRowMenus();
+});
+
+document.querySelectorAll('.application-nav-item[data-receiver]').forEach(button => {
+  button.addEventListener('click', () => {
+    activeApplicationReceiver = button.dataset.receiver;
+    document.querySelectorAll('.application-nav-item[data-receiver]').forEach(item => item.classList.toggle('active', item === button));
+    renderApplicationOverview();
+  });
+});
+
+supportingDropZone.addEventListener('click', () => supportingFileInput.click());
+supportingDropZone.addEventListener('keydown', event => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    supportingFileInput.click();
+  }
+});
+supportingFileInput.addEventListener('change', () => {
+  addSupportingFiles(supportingFileInput.files);
+  supportingFileInput.value = '';
+});
+['dragenter', 'dragover'].forEach(type => supportingDropZone.addEventListener(type, event => {
+  event.preventDefault();
+  supportingDropZone.classList.add('drag-over');
+}));
+['dragleave', 'drop'].forEach(type => supportingDropZone.addEventListener(type, event => {
+  event.preventDefault();
+  supportingDropZone.classList.remove('drag-over');
+}));
+supportingDropZone.addEventListener('drop', event => addSupportingFiles(event.dataTransfer.files));
+
+document.querySelector('#cancelApplicationButton').addEventListener('click', () => {
+  editingApplicationId = null;
+  saveApplicationButton.textContent = 'Save';
+  applicationForm.reset();
+  prLineRows.replaceChildren(initialPrLine);
+  expenseLineRows.replaceChildren(initialExpenseLine);
+  supportingFiles = [];
+  renderSupportingFiles();
+  updateLineRemoveControls();
+  setApplicationFormMode(false);
+  applicationFormWindow.hidden = true;
+  document.body.classList.remove('form-window-open');
+  renderApplicationOverview();
+});
+
+applicationForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const data = new FormData(applicationForm);
+  const receiver = data.get('receiver');
+  if (!receiver) {
+    showToast('Please select a receiver before saving.');
+    applicationForm.querySelector('[name="receiver"]').focus();
+    return;
+  }
+  let storedSupportingDocuments;
+  try {
+    storedSupportingDocuments = await Promise.all(supportingFiles.map(file => file.id ? file : storeSupportingFile(file)));
+  } catch {
+    showToast('Supporting documents could not be saved. Please try again.');
+    return;
+  }
+  const existingRecordIndex = editingApplicationId
+    ? savedApplications.findIndex(application => application.id === editingApplicationId)
+    : -1;
+  const existingRecord = existingRecordIndex >= 0 ? savedApplications[existingRecordIndex] : null;
+  const record = {
+    id: existingRecord?.id || `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    savedAt: existingRecord?.savedAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    selected: existingRecord?.selected || false,
+    receiver,
+    prNumber: existingRecord?.prNumber || '',
+    requestor: data.get('requestor') || '',
+    acceptor: data.get('acceptor') || '',
+    approvalDepartment: data.get('approvalDepartment') || '',
+    approvalProject: data.get('approvalProject') || '',
+    directSupervisor: data.get('directSupervisor') || '',
+    secondSupervisor: data.get('secondSupervisor') || '',
+    finalApprover: data.get('finalApprover') || '',
+    prOverview: data.getAll('prOverview[]'),
+    prLineNo: data.getAll('prLineNo[]'),
+    prDescription: data.getAll('prDescription[]'),
+    category: data.getAll('category[]'),
+    currency: data.getAll('currency[]'),
+    amountBeforeTax: data.getAll('amountBeforeTax[]'),
+    needByDate: data.getAll('needByDate[]'),
+    serviceStartDate: data.getAll('serviceStartDate[]'),
+    serviceEndDate: data.getAll('serviceEndDate[]'),
+    shipToAddress: data.getAll('shipToAddress[]'),
+    expensePrLineNo: data.getAll('expensePrLineNo[]'),
+    expenseDepartmentCode: data.getAll('expenseDepartmentCode[]'),
+    expenseProjectCode: data.getAll('expenseProjectCode[]'),
+    expenseProportionAmount: data.getAll('expenseProportionAmount[]'),
+    supportingDocuments: storedSupportingDocuments
+  };
+  if (existingRecordIndex >= 0) savedApplications[existingRecordIndex] = record;
+  else savedApplications.push(record);
+  localStorage.setItem('pr-applications', JSON.stringify(savedApplications));
+  activeApplicationReceiver = receiver;
+  document.querySelectorAll('.application-nav-item[data-receiver]').forEach(item => item.classList.toggle('active', item.dataset.receiver === receiver));
+  applicationFormWindow.hidden = true;
+  editingApplicationId = null;
+  saveApplicationButton.textContent = 'Save';
+  document.body.classList.remove('form-window-open');
+  applicationForm.reset();
+  prLineRows.replaceChildren(initialPrLine);
+  expenseLineRows.replaceChildren(initialExpenseLine);
+  supportingFiles = [];
+  renderSupportingFiles();
+  updateLineRemoveControls();
+  renderApplicationOverview();
+  showToast(existingRecord ? 'PR application updated.' : 'PR application saved.');
+});
+
+updateLineRemoveControls();
+renderApplicationOverview();
 
 function closeAccountMenu() {
   accountMenu.hidden = true;
@@ -821,11 +1539,19 @@ async function initialize() {
   let initialView = 'dashboard';
   try {
     const storedView = localStorage.getItem('pr-po-current-view');
-    if (['dashboard', 'requests', 'settings'].includes(storedView)) initialView = storedView;
+    if (['dashboard', 'application', 'requests', 'settings'].includes(storedView)) initialView = storedView;
   } catch {
     // Use Dashboard when browser storage is unavailable.
   }
   showView(initialView, document.querySelector(`[data-view="${initialView}"]`));
+  let savedLanguage = 'en';
+  try { savedLanguage = localStorage.getItem('pr-office-language') || 'en'; } catch { /* Use English by default. */ }
+  setLanguage(savedLanguage, false);
+  const translationObserver = new MutationObserver(mutations => {
+    if (currentLanguage !== 'zh') return;
+    mutations.forEach(mutation => mutation.addedNodes.forEach(node => translateElement(node, chineseTranslations)));
+  });
+  translationObserver.observe(document.body, { childList: true, subtree: true });
   document.documentElement.classList.remove('app-loading');
   void loadBackendState();
 }
