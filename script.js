@@ -201,13 +201,13 @@ const chineseTranslations = {
   'Total Applications': '申请总数',
   '＋ Create': '＋ 新建',
   'Search': '搜索',
-  'No applications': '暂无申请',
+  'No applications submitted': '没有已提交的申请',
+  'No matching applications': '没有匹配的申请',
   'Transfer to': '转给',
   'Select receiver': '选择接收人',
   'Transfer Receiver': '批量转接收人',
   'Batch Transfer': '批量转移',
   'Cancel Batch Transfer': '取消批量转移',
-  'Saved PR applications assigned to this receiver will appear here.': '分配给该接收人的 PR 申请将显示在这里。',
   'PR Number': 'PR 编号',
   'PR No.': 'PR 编号',
   'PR Overview': 'PR 概述',
@@ -895,7 +895,7 @@ function renderApplicationOverview() {
   const searchQuery = applicationSearchInput.value.trim().toLowerCase();
   const records = savedApplications.filter(record => record.receiver === activeApplicationReceiver
     && (!searchQuery || String(record.prNumber || '').toLowerCase().includes(searchQuery)));
-  applicationEmptyTitle.textContent = searchQuery ? 'No matching applications' : 'No applications';
+  applicationEmptyTitle.textContent = searchQuery ? 'No matching applications' : 'No applications submitted';
   applicationEmptyState.hidden = records.length > 0;
   applicationOverview.hidden = records.length === 0;
   applicationOverviewList.replaceChildren();

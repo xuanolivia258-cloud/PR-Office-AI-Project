@@ -1209,7 +1209,16 @@ body.signed-out .signed-out-screen {
   border-radius: 8px;
   color: #294f86;
   background: #e9f0f9;
-  font-size: 22px;
+}
+
+.application-empty-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .application-empty h2,
@@ -2435,7 +2444,7 @@ main label {
 #placeholderView .search-field > span {
   flex: 0 0 auto;
   font-size: 10px;
-  font-weight: 400;
+  font-weight: 650;
   white-space: nowrap;
   word-break: keep-all;
 }
@@ -2461,6 +2470,7 @@ main label {
 
 .application-search > span {
   flex: 0 0 auto;
+  font-weight: 650;
   white-space: nowrap;
   word-break: keep-all;
 }
