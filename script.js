@@ -163,6 +163,11 @@ const applicationOverview = document.querySelector('#applicationOverview');
 const applicationOverviewList = document.querySelector('#applicationOverviewList');
 const applicationEmptyTitle = document.querySelector('#applicationEmptyTitle');
 const applicationSearchInput = document.querySelector('#applicationSearchInput');
+const applicationSelectedCount = document.querySelector('#applicationSelectedCount');
+const batchTransferModeButton = document.querySelector('#batchTransferModeButton');
+const bulkReceiverLabel = document.querySelector('#bulkReceiverLabel');
+const bulkReceiverSelect = document.querySelector('#bulkReceiverSelect');
+const bulkTransferReceiverButton = document.querySelector('#bulkTransferReceiverButton');
 const saveApplicationButton = document.querySelector('#saveApplicationButton');
 const addPrLineButton = document.querySelector('#addPrLineButton');
 const addExpenseLineButton = document.querySelector('#addExpenseLineButton');
@@ -174,6 +179,8 @@ const applicationReceiverColors = ['#5d8fd5', '#e19b42', '#d66f6f', '#a879cf'];
 let activeApplicationReceiver = 'Elaine Hu';
 let savedApplications = [];
 let editingApplicationId = null;
+let batchTransferMode = false;
+const batchTransferSelection = new Set();
 
 const chineseTranslations = {
   'Skip to content': '跳至主要内容',
@@ -195,6 +202,11 @@ const chineseTranslations = {
   '＋ Create': '＋ 新建',
   'Search': '搜索',
   'No applications': '暂无申请',
+  'Transfer to': '转给',
+  'Select receiver': '选择接收人',
+  'Transfer Receiver': '批量转接收人',
+  'Batch Transfer': '批量转移',
+  'Cancel Batch Transfer': '取消批量转移',
   'Saved PR applications assigned to this receiver will appear here.': '分配给该接收人的 PR 申请将显示在这里。',
   'PR Number': 'PR 编号',
   'PR No.': 'PR 编号',
@@ -293,6 +305,7 @@ function setLanguage(language, persist = true) {
   const label = currentLanguage === 'zh' ? '切换为英文' : 'Switch to Chinese';
   languageToggle.setAttribute('aria-label', label);
   languageToggle.title = label;
+  if (applicationSelectedCount) updateBulkTransferControls();
   if (persist) {
     try { localStorage.setItem('pr-office-language', currentLanguage); } catch { /* Keep the current session language. */ }
   }
@@ -893,16 +906,20 @@ function renderApplicationOverview() {
   });
 
   renderApplicationReceiverChart();
+  updateBulkTransferControls();
 
   records.slice().reverse().forEach(record => {
     const card = document.createElement('article');
     card.className = 'application-overview-card';
+    card.classList.toggle('batch-transfer-selectable', batchTransferMode);
+    card.classList.toggle('batch-transfer-selected', batchTransferSelection.has(record.id));
     const selectCell = document.createElement('span');
     selectCell.className = 'application-select-cell';
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = Boolean(record.selected);
-    checkbox.setAttribute('aria-label', `Select PR application ${record.prNumber || ''}`.trim());
+    checkbox.title = 'Completed';
+    checkbox.setAttribute('aria-label', `Mark PR application ${record.prNumber || ''} complete`.replace(/\s+/g, ' ').trim());
     checkbox.addEventListener('click', event => event.stopPropagation());
     checkbox.addEventListener('keydown', event => event.stopPropagation());
     checkbox.addEventListener('change', () => {
@@ -913,7 +930,7 @@ function renderApplicationOverview() {
       } catch {
         record.selected = previousValue;
         checkbox.checked = previousValue;
-        showToast('Selection could not be saved. Please try again.');
+        showToast('Completion status could not be saved. Please try again.');
       }
     });
     selectCell.appendChild(checkbox);
@@ -1003,13 +1020,28 @@ function renderApplicationOverview() {
     card.appendChild(actions);
     card.tabIndex = 0;
     card.setAttribute('role', 'button');
-    card.setAttribute('aria-label', 'View PR application');
-    card.addEventListener('click', () => openApplicationView(record));
+    card.setAttribute('aria-label', batchTransferMode ? 'Select PR application for transfer' : 'View PR application');
+    card.setAttribute('aria-selected', batchTransferMode ? String(batchTransferSelection.has(record.id)) : 'false');
+    card.addEventListener('click', () => {
+      if (batchTransferMode) {
+        if (batchTransferSelection.has(record.id)) batchTransferSelection.delete(record.id);
+        else batchTransferSelection.add(record.id);
+        renderApplicationOverview();
+        return;
+      }
+      openApplicationView(record);
+    });
     card.addEventListener('keydown', event => {
       if (event.target !== card) return;
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        openApplicationView(record);
+        if (batchTransferMode) {
+          if (batchTransferSelection.has(record.id)) batchTransferSelection.delete(record.id);
+          else batchTransferSelection.add(record.id);
+          renderApplicationOverview();
+        } else {
+          openApplicationView(record);
+        }
       }
     });
     applicationOverviewList.appendChild(card);
@@ -1017,6 +1049,54 @@ function renderApplicationOverview() {
 }
 
 applicationSearchInput.addEventListener('input', renderApplicationOverview);
+
+function updateBulkTransferControls() {
+  const selectedCount = savedApplications.filter(record => record.receiver === activeApplicationReceiver && batchTransferSelection.has(record.id)).length;
+  applicationSelectedCount.textContent = currentLanguage === 'zh' ? `已选择 ${selectedCount} 项` : `${selectedCount} selected`;
+  applicationSelectedCount.hidden = !batchTransferMode;
+  bulkReceiverLabel.hidden = !batchTransferMode;
+  bulkTransferReceiverButton.hidden = !batchTransferMode;
+  batchTransferModeButton.textContent = batchTransferMode
+    ? (currentLanguage === 'zh' ? '取消批量转移' : 'Cancel Batch Transfer')
+    : (currentLanguage === 'zh' ? '批量转移' : 'Batch Transfer');
+  const hasValidTarget = Boolean(bulkReceiverSelect.value) && bulkReceiverSelect.value !== activeApplicationReceiver;
+  bulkTransferReceiverButton.disabled = selectedCount === 0 || !hasValidTarget;
+}
+
+function setBatchTransferMode(enabled) {
+  batchTransferMode = Boolean(enabled);
+  batchTransferSelection.clear();
+  bulkReceiverSelect.value = '';
+  renderApplicationOverview();
+}
+
+batchTransferModeButton.addEventListener('click', () => setBatchTransferMode(!batchTransferMode));
+bulkReceiverSelect.addEventListener('change', updateBulkTransferControls);
+bulkTransferReceiverButton.addEventListener('click', () => {
+  const newReceiver = bulkReceiverSelect.value;
+  const selectedRecords = savedApplications.filter(record => record.receiver === activeApplicationReceiver && batchTransferSelection.has(record.id));
+  if (!selectedRecords.length || !newReceiver || newReceiver === activeApplicationReceiver) return;
+  const previousReceiver = activeApplicationReceiver;
+  selectedRecords.forEach(record => {
+    record.receiver = newReceiver;
+  });
+  try {
+    localStorage.setItem('pr-applications', JSON.stringify(savedApplications));
+  } catch {
+    selectedRecords.forEach(record => {
+      record.receiver = previousReceiver;
+    });
+    showToast('Applications could not be transferred. Please try again.');
+    return;
+  }
+  batchTransferMode = false;
+  batchTransferSelection.clear();
+  bulkReceiverSelect.value = '';
+  renderApplicationOverview();
+  showToast(currentLanguage === 'zh'
+    ? `已将 ${selectedRecords.length} 条申请转给 ${newReceiver}`
+    : `${selectedRecords.length} application${selectedRecords.length === 1 ? '' : 's'} transferred to ${newReceiver}.`);
+});
 
 function renderApplicationReceiverChart() {
   const counts = applicationPeople.map(person => savedApplications.filter(record => record.receiver === person).length);
@@ -1063,6 +1143,9 @@ document.addEventListener('keydown', event => {
 
 document.querySelectorAll('.application-nav-item[data-receiver]').forEach(button => {
   button.addEventListener('click', () => {
+    batchTransferMode = false;
+    batchTransferSelection.clear();
+    bulkReceiverSelect.value = '';
     activeApplicationReceiver = button.dataset.receiver;
     document.querySelectorAll('.application-nav-item[data-receiver]').forEach(item => item.classList.toggle('active', item === button));
     renderApplicationOverview();

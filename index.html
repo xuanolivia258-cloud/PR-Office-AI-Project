@@ -6,7 +6,7 @@
   <meta name="description" content="PR Office AI Project workspace">
   <title>PR Office AI Project</title>
   <link rel="stylesheet" href="styles.css?v=20261201-1">
-  <link rel="stylesheet" href="tracker.css?v=20261203-52">
+  <link rel="stylesheet" href="tracker.css?v=20261203-58">
 </head>
 <body>
   <a class="skip-link" href="#workspace">Skip to content</a>
@@ -77,6 +77,12 @@
             <p>Saved PR applications assigned to this receiver will appear here.</p>
           </div>
           <div class="application-overview" id="applicationOverview" hidden>
+            <div class="application-bulk-actions">
+              <button class="primary-button batch-transfer-button" id="batchTransferModeButton" type="button">Batch Transfer</button>
+              <span id="applicationSelectedCount" hidden>0 selected</span>
+              <label id="bulkReceiverLabel" hidden><span>Transfer to</span><select id="bulkReceiverSelect" aria-label="New receiver"><option value="">Select receiver</option><option>Elaine Hu</option><option>Olivia Fang</option><option>Jack Wang</option><option>Xingyue Jiang</option></select></label>
+              <button class="primary-button transfer-receiver-button" id="bulkTransferReceiverButton" type="button" hidden disabled>Transfer Receiver</button>
+            </div>
             <div class="application-overview-columns" aria-hidden="true"><span></span><span>PR Number</span><span>Approval Department Code and Name</span><span>Requestor</span><span>PR Overview</span><span>Amount Before Tax</span><span>Currency</span><span>Actions</span></div>
             <div class="application-overview-list" id="applicationOverviewList"></div>
           </div>
@@ -235,6 +241,6 @@
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=20261203-18"></script>
+  <script src="script.js?v=20261203-20"></script>
 </body>
 </html>

@@ -912,6 +912,106 @@ body.signed-out .signed-out-screen {
   overflow-x: hidden;
 }
 
+.application-bulk-actions {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 4px 10px 8px;
+  color: #65758a;
+  font-size: 11px;
+}
+
+.application-bulk-actions [hidden] {
+  display: none;
+}
+
+.application-bulk-actions > span {
+  margin-right: 2px;
+  white-space: nowrap;
+}
+
+.application-bulk-actions label {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.application-bulk-actions select {
+  width: 150px;
+  height: 32px;
+  padding: 0 28px 0 9px;
+  border: 1px solid #cbd6e3;
+  border-radius: 5px;
+  outline: none;
+  color: #344963;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+}
+
+.application-bulk-actions select:focus {
+  border-color: #5f83b3;
+  box-shadow: 0 0 0 2px rgba(49, 93, 148, .12);
+}
+
+.application-bulk-actions .secondary-button {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.application-bulk-actions .batch-transfer-button {
+  width: auto;
+  min-height: 32px;
+  padding: 0 13px;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.application-bulk-actions .transfer-receiver-button {
+  width: auto;
+  min-height: 32px;
+  padding: 0 13px;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.application-bulk-actions .secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+
+.application-bulk-actions .transfer-receiver-button:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+
+.application-overview-card.batch-transfer-selectable {
+  cursor: cell;
+}
+
+.application-overview-card.batch-transfer-selected {
+  border-color: #76a7df;
+  background: #eef6ff;
+  box-shadow: inset 3px 0 #3f7fc4;
+}
+
+.application-overview-card.batch-transfer-selected + .application-overview-card {
+  border-top-color: #76a7df;
+}
+
+@media (max-width: 760px) {
+  .application-bulk-actions {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+}
+
 .application-overview-columns,
 .application-overview-card {
   display: grid;
