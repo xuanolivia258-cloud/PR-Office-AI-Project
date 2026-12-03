@@ -2368,6 +2368,10 @@ main label {
 }
 
 /* Keep the primary navigation close to the PR Office brand. */
+.app-header {
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, "Microsoft YaHei", sans-serif;
+}
+
 .app-header .brand {
   width: 180px;
 }
@@ -2380,12 +2384,32 @@ main label {
 }
 
 .app-header .nav-item {
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
 }
 
 .app-header .brand strong {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.app-header .account-button,
+.app-header .account-name,
+.account-menu-item,
+.account-menu-header strong {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+@media (max-width: 760px) {
+  .app-header .nav-item {
+    font-size: 11px;
+    line-height: normal;
+  }
 }
 
 /* Match the Tracker workspace footprint to the PR Application workspace. */
@@ -2475,26 +2499,38 @@ main label {
 
 #dashboardView .metric-card {
   min-height: 112px;
-  justify-content: center;
-  padding: 18px 22px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 18px 20px 16px;
   border-color: #dfe7f1;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(42, 73, 110, .05);
+  font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
 #dashboardView .metric-card > span {
-  font-size: 12px;
+  color: #65758b;
+  font-size: 13px;
+  font-weight: 550;
 }
 
 #dashboardView .metric-card > strong {
-  margin: 9px 0 5px;
-  font-size: 26px;
-  line-height: 1;
+  width: 100%;
+  margin: 9px 0 10px;
+  color: #233750;
+  font-size: 34px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
 }
 
 #dashboardView .metric-card > small {
+  margin-top: auto;
+  color: #607b9e;
   font-size: 11px;
+  font-weight: 500;
 }
 
 #dashboardView .metric-card:hover {
@@ -2686,7 +2722,7 @@ main label {
   }
 }
 
-/* Balanced dashboard: chart on the left, key metrics stacked on the right. */
+/* Balanced dashboard: square metrics on the left, receiver chart on the right. */
 #dashboardView {
   width: calc(100% + 80px);
   max-width: none;
@@ -2697,10 +2733,10 @@ main label {
 #dashboardView .dashboard-overview-layout {
   display: grid;
   width: 100%;
-  height: clamp(380px, 48vh, 440px);
-  min-height: 380px;
+  height: clamp(420px, 50vh, 460px);
+  min-height: 420px;
   grid-template-areas: "metrics chart";
-  grid-template-columns: minmax(280px, .65fr) minmax(520px, 1.35fr);
+  grid-template-columns: minmax(180px, .65fr) minmax(360px, 1.35fr);
   gap: 22px;
   align-items: stretch;
 }
@@ -2712,6 +2748,7 @@ main label {
   grid-area: chart;
   width: 100%;
   height: 100%;
+  min-height: 0;
   margin-top: 0;
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
@@ -2727,19 +2764,36 @@ main label {
 }
 
 #dashboardView .metric-grid {
+  width: 100%;
+  max-width: none;
   grid-area: metrics;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  align-content: center;
+  gap: 16px;
   margin-bottom: 0;
 }
 
 #dashboardView .metric-card {
   width: 100%;
-  min-height: 112px;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-left-width: 3px;
 }
 
-@media (max-width: 1050px) {
+#dashboardView .metric-card:nth-child(1) {
+  border-left-color: #2f7bff;
+}
+
+#dashboardView .metric-card:nth-child(2) {
+  border-left-color: #199371;
+}
+
+#dashboardView .metric-card:nth-child(3) {
+  border-left-color: #c44759;
+}
+
+@media (max-width: 600px) {
   #dashboardView .dashboard-overview-layout {
     height: auto;
     min-height: 0;
@@ -2748,8 +2802,13 @@ main label {
   }
 
   #dashboardView .metric-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, minmax(112px, auto));
+  }
+
+  #dashboardView .metric-card {
+    min-height: 112px;
+    aspect-ratio: auto;
   }
 }
 
@@ -2762,6 +2821,35 @@ main label {
 
   #dashboardView .metric-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 440px) {
+  #dashboardView .metric-grid {
+    gap: 12px;
+  }
+
+  #dashboardView .metric-card {
+    padding: 10px;
+  }
+
+  #dashboardView .metric-card > span,
+  #dashboardView .metric-card > small {
+    font-size: inherit;
+  }
+
+  #dashboardView .metric-card > strong {
+    margin: 9px 0 10px;
+    font-size: 34px;
+  }
+
+  #dashboardView .metric-card > span {
+    font-size: 13px;
+  }
+
+  #dashboardView .metric-card > small {
+    font-size: 11px;
   }
 }
 
